@@ -1,7 +1,7 @@
-const versionApi: string = 'v1';
-const hostname: string = window.location.hostname
+const rawBaseUrl: string =
+  import.meta.env.VITE_API_BASE_URL || 'https://apissati.rafaelleonan.com.br/api/v1';
 
-export const baseUrl: string = `http://${hostname}:5000/api/${versionApi}`;
+export const baseUrl: string = rawBaseUrl.replace(/\/+$/, '');
 
 // AUTHENTICATION SERVICE ====================================================
 export const routeSignIn: string = '/auth/signin';

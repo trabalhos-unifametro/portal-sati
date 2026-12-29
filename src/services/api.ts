@@ -1,45 +1,44 @@
-import {type InjectionKey, provide} from 'vue';
-import axios, {type AxiosInstance} from 'axios';
-import {baseUrl} from "@/settings";
-import {session} from "@/stores/session";
+import { type InjectionKey } from 'vue';
+import axios, { type AxiosInstance } from 'axios';
+import { baseUrl } from '@/settings';
+import { session } from '@/stores/session';
 
-export const apiSymbol: InjectionKey<AxiosInstance> = Symbol()
+export const apiSymbol: InjectionKey<AxiosInstance> = Symbol();
 
-export function apis() {
-  // Here we set the base URL for all requests made to the api
+let apiInstance: AxiosInstance | null = null;
+
+export function apis(): AxiosInstance {
+  if (apiInstance) {
+    return apiInstance;
+  }
+
   const api = axios.create({
-    baseURL: `${baseUrl}`
-  })
+    baseURL: baseUrl,
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json, text/plain, */*',
+    },
+  });
 
-  // We set an interceptor for each request to
-  // include Bearer token to the request if user is logged in
   api.interceptors.request.use((config: any) => {
-    const userSession: any = session()
+    const userSession: any = session();
 
-    if (userSession.isLoggedIn) {
+    if (userSession.isLoggedIn && userSession.user?.token_api) {
+      const token: string = userSession.user.token_api;
       config.headers = {
         ...config.headers,
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-        'Accept': 'application/json, text/plain, */*',
-        'Access-Control-Allow-Headers': 'Origin, Accept, Content-Type, Authorization, Access-Control-Allow-Origin',
-        'Authorization': userSession.user.token_api,
-      }
+        Authorization: token.startsWith('Bearer ') ? token : `Bearer ${token}`,
+      };
     }
 
-    return config
-  })
+    return config;
+  });
 
   api.interceptors.response.use(
-    (response: any) => {
-      return Promise.resolve(response);
-    },
-    (error: any) => {
-      return Promise.reject(error);
-    }
+    (response: any) => Promise.resolve(response),
+    (error: any) => Promise.reject(error)
   );
 
-  provide(apiSymbol, api)
-
-  return api
+  apiInstance = api;
+  return apiInstance;
 }

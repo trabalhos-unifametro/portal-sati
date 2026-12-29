@@ -1,75 +1,52 @@
-# portal-sati
+# Portal S.A.T.I
 
-### S.A.T.I - Sistema de Análise de Tempo Internação<br/>
-Este projeto é um portal front-end para um trabalho da faculdade, que irá consumir uma RESTful API para exibição de dados de um hospital fictício.
+Portal web front-end do **S.A.T.I — Sistema de Análise de Tempo de Internação**, desenvolvido em **Vue 3 + TypeScript + Vite + Pinia + Bootstrap 5** para consumo da REST API [`apis-sati`](https://github.com/trabalhos-unifametro/apis-sati).
 
+- **Produção (GitHub Pages):** https://sati.rafaelleonan.com.br
+- **API integrada:** https://apissati.rafaelleonan.com.br/api/v1
 
-> Status do Projeto: Em desenvolvimento :warning:
+## Principais tecnologias
 
-## Principais tecnologias utilizadas
-<table>
-    <thead>
-        <tr>
-            <th>Nome</th><th>Versão</th><th>Link</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td> <img src="https://img.shields.io/badge/Vue%20js-35495E?style=for-the-badge&logo=vuedotjs&logoColor=4FC08D" /> </td> <td>^3.3.4</td> <td><a href="https://vuejs.org/guide/introduction.html">https://vuejs.org/guide/introduction.html</a></td>
-        </tr>
-        <tr>
-            <td><img src="https://img.shields.io/badge/Vite-B73BFE?style=for-the-badge&logo=vite&logoColor=FFD62E" /></td><td>^4.4.9</td> <td><a href="https://vitejs.dev/guide">https://vitejs.dev/guide</a></td>
-        </tr>
-        <tr>
-            <td><img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" /></td><td>~5.1.6</td> <td><a href="https://typescriptlang.org/docs">https://typescriptlang.org/docs</a></td>
-        </tr>
-        <tr>
-            <td><img src="https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white" /></td><td>^5.3.2</td> <td><a href="https://getbootstrap.com/docs/5.3/getting-started/introduction/">https://getbootstrap.com/docs/5.3/getting-started/introduction/</a></td>
-        </tr>
-    </tbody>
-</table>
+- **Vue 3** (`^3.3.4`) + **Vue Router 4** + **Pinia**
+- **TypeScript** (`~5.1.6`) + **Vite** (`^4.4.9`)
+- **Bootstrap 5** + **ApexCharts** + **jsPDF** + **Axios**
 
-## Requisitos para configuração e execução do projeto
+## Variáveis de ambiente
 
-### Ter instalado em máquina: 
-<table>
-    <thead>
-        <tr>
-            <th>Nome</th><th>Versão</th><th>Link</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td> <img src="https://img.shields.io/badge/Node%20js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white"/> </td> <td> >=v18.14.1 </td> <td><a href="https://nodejs.org/en">https://nodejs.org/en</a></td>
-        </tr>
-        <tr>
-            <td> <img src="https://img.shields.io/badge/npm-CB3837?style=for-the-badge&logo=npm&logoColor=white"/> </td> <td>>=v9.3.1</td> <td><a href="https://docs.npmjs.com/">https://docs.npmjs.com/</a></td>
-        </tr>
-    </tbody>
-</table>
+Copie `.env.example` para `.env.local` (ou `.env`) e configure a URL da API:
 
-## Configuração e execução do projeto ambiente de desenvolvimento
+```bash
+cp .env.example .env.local
+```
 
-### 1. Clonando repositório
+| Variável | Descrição | Padrão em produção |
+|---|---|---|
+| `VITE_API_BASE_URL` | URL base da `apis-sati` | `https://apissati.rafaelleonan.com.br/api/v1` |
+| `VITE_BASE_PATH` | Caminho base do build Vite | `/` |
 
-```sh
+## Executando localmente
+
+Requisitos: **Node.js >= 18** (recomendado 20+) e **npm**.
+
+```bash
 git clone https://github.com/trabalhos-unifametro/portal-sati.git
-```
-
-### 2. Acessando pasta raiz do projeto
-
-```sh
 cd portal-sati
-```
-
-### 3. Instalando dependências
-
-```sh
+cp .env.example .env.local
 npm install
+npm run dev
 ```
 
-### 4. Executando
+Build de produção:
 
-```sh
-npm install
+```bash
+npm run build-only
 ```
+
+## Deploy (GitHub Pages)
+
+O workflow [`.github/workflows/deploy-github-pages.yml`](.github/workflows/deploy-github-pages.yml) realiza o build com `VITE_API_BASE_URL` apontando para `https://apissati.rafaelleonan.com.br/api/v1`, gera `CNAME` (`sati.rafaelleonan.com.br`), `.nojekyll` e `404.html` (fallback SPA para `createWebHistory`) e publica via `actions/deploy-pages@v4`.
+
+## Transparência de uso de IA
+
+- **Classificação:** Apoio Parcial de IA (Evolução/Refatoração/Docs)
+- **Detalhes:** Telas, fluxos, prototipação no Figma e lógica original desenvolvidos manualmente pelo autor durante a disciplina acadêmica; padronização de variáveis de ambiente, limpeza do cliente HTTP/CORS, workflow de GitHub Pages e documentação revisados com apoio de IA sob supervisão do autor.
