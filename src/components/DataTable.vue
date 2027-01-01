@@ -47,7 +47,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="w-100">
+  <div class="table-responsive w-100">
     <table class="table table-striped v-table">
       <thead>
         <tr>

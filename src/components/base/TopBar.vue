@@ -2,6 +2,7 @@
 import AccountCircle from "vue-material-design-icons/AccountCircle.vue";
 import Logout from "vue-material-design-icons/Logout.vue";
 import Key from "vue-material-design-icons/Key.vue";
+import logoHorizontal from "@/assets/images/logo-horizontal.png";
 import { session } from "@/stores/session";
 import { useSyncStatus } from "@/stores/syncStatus";
 import { useRouter } from 'vue-router';
@@ -11,6 +12,7 @@ import type { NotificationItem } from "@/interfaces";
 import { formatDate } from "@/utils";
 import { SelectedNotification } from "@/stores/notifications";
 
+const emit = defineEmits(['toggle-mobile-menu']);
 const s = session();
 const syncStatus = useSyncStatus();
 const router = useRouter();
@@ -103,7 +105,21 @@ onBeforeUnmount(() => {
 
 <template>
   <header class="top-appbar">
-    <img src="/src/assets/images/logo-horizontal.png" alt="Hospital Medical Care" />
+    <div class="top-appbar-left">
+      <button
+        type="button"
+        class="btn-mobile-menu"
+        aria-label="Abrir menu"
+        @click="emit('toggle-mobile-menu')"
+      >
+        <i class="bi-list"></i>
+      </button>
+      <img
+        :src="logoHorizontal"
+        alt="Portal S.A.T.I — Sistema de Análise de Tempo de Internação"
+        class="top-appbar-logo"
+      />
+    </div>
     <div class="group-btns-header">
       <div
         class="sync-status-badge"
@@ -198,17 +214,26 @@ onBeforeUnmount(() => {
 .sync-status-badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 12px;
+  gap: 6px;
+  padding: 5px 10px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.2px;
-  margin-right: 10px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(6px);
   transition: all 0.25s ease;
   user-select: none;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 600px) {
+  .sync-status-badge {
+    padding: 4px 8px;
+    font-size: 11px;
+    gap: 5px;
+  }
 }
 
 .sync-status-dot {

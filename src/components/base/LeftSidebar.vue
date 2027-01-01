@@ -14,9 +14,13 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  mobileOpen: {
+    type: Boolean,
+    default: false
+  },
 })
 
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'close-mobile'])
 
 const model = computed({
   get () {
@@ -55,7 +59,18 @@ const selectedMenu = (menu: any) => {
   }
 }
 
-watch(t, (menu) => selectedMenu(menu))
+watch(t, (menu) => {
+  selectedMenu(menu)
+  emit('close-mobile')
+})
+
+const handleHeaderToggle = () => {
+  if (props.mobileOpen) {
+    emit('close-mobile')
+  } else {
+    model.value = !model.value
+  }
+}
 
 onMounted(() => {
   selectedMenu(route.name)
@@ -66,18 +81,22 @@ onMounted(() => {
 <template>
   <div class="left-sidebar">
     <div class="left-sidebar-header">
-      <i class="text-white" :class="{ 'bi-x': !model, 'bi-list': model }" @click="model = !model"></i>
+      <i
+        class="text-white"
+        :class="{ 'bi-x': mobileOpen || !model, 'bi-list': !mobileOpen && model }"
+        @click="handleHeaderToggle"
+      ></i>
     </div>
     <div class="w-100">
-      <router-link to="/dashboard" class="left-sidebar-item" :class="{ 'active': index === 0 }">
+      <router-link to="/dashboard" class="left-sidebar-item" :class="{ 'active': index === 0 }" @click="emit('close-mobile')">
         <v-dashboard size="30"></v-dashboard>
         <span class="fw-medium font-size-20px ms-3 label-menu">Dashboard</span>
       </router-link>
-      <router-link to="/unidades" class="left-sidebar-item" :class="{ 'active': index === 1 }">
+      <router-link to="/unidades" class="left-sidebar-item" :class="{ 'active': index === 1 }" @click="emit('close-mobile')">
         <hospital-box size="30"></hospital-box>
         <span class="fw-medium font-size-20px ms-3 label-menu">Unidades</span>
       </router-link>
-      <router-link to="/pacientes" class="left-sidebar-item" :class="{ 'active': index === 2 }">
+      <router-link to="/pacientes" class="left-sidebar-item" :class="{ 'active': index === 2 }" @click="emit('close-mobile')">
         <tooltip-account size="30"></tooltip-account>
         <span class="fw-medium font-size-20px ms-3 label-menu">Pacientes</span>
       </router-link>

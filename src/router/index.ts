@@ -12,7 +12,7 @@ import RecoverPassword from "@/views/auth/RecoverPassword.vue";
 import Template from '@/views/app/Index.vue';
 
 
-const DEFAULT_TITLE: string = 'Hospital Medical Care'
+const DEFAULT_TITLE: string = 'S.A.T.I — Sistema de Análise de Tempo de Internação'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),

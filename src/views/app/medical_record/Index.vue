@@ -77,9 +77,9 @@ export default defineComponent({
         } else {
           pdf.html(body, {
             callback: function (doc) {
-              doc.setFontSize(30)
+              doc.setFontSize(26)
               doc.setTextColor("#1C6F77")
-              doc.text('Hospital Medical Care', 590, 70, { renderingMode: "fill" })
+              doc.text('S.A.T.I — Sistema de Análise de Tempo de Internação', 400, 70, { renderingMode: "fill" })
               doc.setFontSize(25)
               doc.setTextColor("#000000")
               doc.text('Prontuário médico', 635, 110)

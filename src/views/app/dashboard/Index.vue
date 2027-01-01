@@ -258,45 +258,52 @@ export default defineComponent({
 </script>
 
 <template>
-  <div>
+  <div class="dashboard-page">
     <div class="title-page mb-4">Dashboard</div>
-    <v-row>
-      <v-col cols="6">
+
+    <div class="row g-3">
+      <div class="col-12 col-xl-6">
         <div class="font-size-20px mb-2">Unidades</div>
-      </v-col>
-      <v-col cols="6">
+        <div class="row g-3">
+          <div class="col-12 col-sm-4">
+            <card :title="totalizatorsUnits.total.toString()" subtitle="Total" />
+          </div>
+          <div class="col-12 col-sm-4">
+            <card :title="totalizatorsUnits.withVacancies.toString()" subtitle="Com vagas" />
+          </div>
+          <div class="col-12 col-sm-4">
+            <card :title="totalizatorsUnits.noVacancy.toString()" subtitle="Lotadas" />
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-6">
         <div class="font-size-20px mb-2">Pacientes</div>
-      </v-col>
-    </v-row>
-    <v-row>
-      <v-col cols="2">
-        <card :title="totalizatorsUnits.total.toString()" subtitle="Total" />
-      </v-col>
-      <v-col cols="2">
-        <card :title="totalizatorsUnits.withVacancies.toString()" subtitle="Com vagas" />
-      </v-col>
-      <v-col cols="2">
-        <card :title="totalizatorsUnits.noVacancy.toString()" subtitle="Lotadas" />
-      </v-col>
-      <v-col cols="2">
-        <card :title="totalizatorsPatients.total.toString()" subtitle="Total" />
-      </v-col>
-      <v-col cols="2">
-        <card :title="totalizatorsPatients.withinPeriod.toString()" subtitle="Dentro do período" />
-      </v-col>
-      <v-col cols="2">
-        <card :title="totalizatorsPatients.outsidePeriod.toString()" subtitle="Fora do período" />
-      </v-col>
-    </v-row>
-    <v-row classes="mt-4">
-      <v-col cols="6">
+        <div class="row g-3">
+          <div class="col-12 col-sm-4">
+            <card :title="totalizatorsPatients.total.toString()" subtitle="Total" />
+          </div>
+          <div class="col-12 col-sm-4">
+            <card :title="totalizatorsPatients.withinPeriod.toString()" subtitle="Dentro do período" />
+          </div>
+          <div class="col-12 col-sm-4">
+            <card :title="totalizatorsPatients.outsidePeriod.toString()" subtitle="Fora do período" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-2">
+      <div class="col-12 col-xl-6">
         <div class="font-size-20px mb-2">Ocupação das unidades</div>
         <card>
           <template #content-with-body>
-            <div class="d-flex justify-content-start align-items-start w-100 h-100">
-              <apexchart type="pie" width="380" :options="pieChartUnits.options" :series="pieChartUnits.series"></apexchart>
-              <div class="d-flex justify-content-between flex-column flex-lg-grow-1 h-100">
-                <div class="pt-3 mb-5">
+            <div class="dashboard-pie-wrapper">
+              <div class="dashboard-pie-chart">
+                <apexchart type="pie" width="280" :options="pieChartUnits.options" :series="pieChartUnits.series"></apexchart>
+              </div>
+              <div class="dashboard-pie-legend">
+                <div class="pt-2 mb-4">
                   <div class="d-flex justify-content-between align-items-center mb-3 w-100">
                     <div class="d-flex justify-content-start align-items-center">
                       <div class="legend-1"></div>
@@ -322,15 +329,17 @@ export default defineComponent({
             </div>
           </template>
         </card>
-      </v-col>
-      <v-col cols="6">
+      </div>
+      <div class="col-12 col-xl-6">
         <div class="font-size-20px mb-2">Pacientes por unidade</div>
         <card>
           <template #content-with-body>
-            <div class="d-flex justify-content-start align-items-start w-100 h-100">
-              <apexchart type="pie" width="380" :options="pieChartPatients.options" :series="pieChartPatients.series"></apexchart>
-              <div class="d-flex justify-content-between flex-column flex-lg-grow-1 h-100">
-                <div class="pt-3 mb-5">
+            <div class="dashboard-pie-wrapper">
+              <div class="dashboard-pie-chart">
+                <apexchart type="pie" width="280" :options="pieChartPatients.options" :series="pieChartPatients.series"></apexchart>
+              </div>
+              <div class="dashboard-pie-legend">
+                <div class="pt-2 mb-4">
                   <div class="d-flex justify-content-between align-items-center mb-3 w-100">
                     <div class="d-flex justify-content-start align-items-center">
                       <div class="legend-1"></div>
@@ -357,20 +366,48 @@ export default defineComponent({
             </div>
           </template>
         </card>
-      </v-col>
-    </v-row>
-    <v-row classes="mt-4">
-      <v-col cols="12">
+      </div>
+    </div>
+
+    <div class="row g-3 mt-2">
+      <div class="col-12">
         <div class="font-size-20px mb-2">Ocupação mensal</div>
-        <card classes-without-body="p-4">
+        <card classes-without-body="p-3 p-md-4">
           <template #content-without-body>
-            <apexchart type="bar" height="300px" :options="barChartOccupancyMonthly.options" :series="barChartOccupancyMonthly.series"></apexchart>
+            <div class="w-100 overflow-hidden">
+              <apexchart type="bar" height="300px" :options="barChartOccupancyMonthly.options" :series="barChartOccupancyMonthly.series"></apexchart>
+            </div>
           </template>
         </card>
-      </v-col>
-    </v-row>
+      </div>
+    </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
+.dashboard-pie-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+}
+
+.dashboard-pie-chart {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 0 1 280px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.dashboard-pie-legend {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1 1 220px;
+  min-width: 0;
+}
 </style>

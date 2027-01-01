@@ -17,6 +17,7 @@ export default defineComponent({
   },
   data: () => ({
     closeLeftSidebar: false,
+    mobileDrawerOpen: false,
     load: Loading(),
   }),
   mounted() {
@@ -28,9 +29,24 @@ export default defineComponent({
 </script>
 
 <template>
-  <div class="layout-app" :class="{ 'closed-left-sidebar': closeLeftSidebar }">
-    <LeftSidebar v-model="closeLeftSidebar" />
-    <TopBar />
+  <div
+    class="layout-app"
+    :class="{
+      'closed-left-sidebar': closeLeftSidebar,
+      'mobile-drawer-open': mobileDrawerOpen,
+    }"
+  >
+    <div
+      v-if="mobileDrawerOpen"
+      class="sidebar-backdrop"
+      @click="mobileDrawerOpen = false"
+    ></div>
+    <LeftSidebar
+      v-model="closeLeftSidebar"
+      :mobile-open="mobileDrawerOpen"
+      @close-mobile="mobileDrawerOpen = false"
+    />
+    <TopBar @toggle-mobile-menu="mobileDrawerOpen = !mobileDrawerOpen" />
     <div class="app">
       <div class="content-app" :class="{ 'loading': load.loading }">
         <div class="loading-full-screen sati-loading-overlay" v-if="load.loading">

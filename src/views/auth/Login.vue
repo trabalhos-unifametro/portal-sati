@@ -11,6 +11,7 @@ import InputSingle from "@/components/InputSingleTemplate.vue";
 import {confirmCode, generateAndSendCodePerEmail, recoverPassword, signIn} from "@/services/authentication_service";
 import type {RequestRecoverPassword} from "@/interfaces";
 import { useRouter } from "vue-router";
+import logoSati from "@/assets/images/logo.svg";
 
 export default defineComponent({
   components: {
@@ -20,6 +21,7 @@ export default defineComponent({
     InputSingle
   },
   data: (): any => ({
+    logoSati,
     router: useRouter(),
     not: undefined,
     passwordVisible: false,
@@ -488,8 +490,8 @@ export default defineComponent({
   <div class="d-flex justify-content-center align-items-center w-100 h-100 background-login">
     <div class="card card-template w-400px">
       <div class="card-body">
-        <div class="w-100 d-flex justify-content-center align-items-center">
-          <img src="/src/assets/images/logo.svg" alt="Logo Hospital Medical Care"/>
+        <div class="w-100 d-flex justify-content-center align-items-center logo-login">
+          <img :src="logoSati" alt="Logo Portal S.A.T.I" style="max-width: 240px; width: 100%; height: auto;"/>
         </div>
         <div class="mt-3 mb-4 font-color-template-primary font-size-15px">
           <b>Bem-vindo!</b> Informe suas credenciais para
@@ -708,7 +710,7 @@ export default defineComponent({
       </div>
     </div>
     <span class="position-absolute font-size-15px text-white bottom-20px">
-      Copyright © 2023 Hospital Medical Care
+      Copyright © S.A.T.I — Sistema de Análise de Tempo de Internação
     </span>
   </div>
 </template>

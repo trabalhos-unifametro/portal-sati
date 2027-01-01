@@ -7,7 +7,7 @@
 
 <template>
   <div class="footer" :class="{ 'loading': load.loading }">
-    Copyright © {{ year }} Hospital Medical Care
+    Copyright © {{ year }} S.A.T.I — Sistema de Análise de Tempo de Internação
   </div>
 </template>
 

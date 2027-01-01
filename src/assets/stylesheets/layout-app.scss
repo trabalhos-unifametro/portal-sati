@@ -1,25 +1,33 @@
 .layout-app {
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+  box-sizing: border-box;
+
+  .sidebar-backdrop {
+    display: none;
+  }
 
   .left-sidebar {
     width: 225px;
-    position: absolute;
+    position: fixed;
     left: 0;
     top: 0;
     bottom: 0;
+    z-index: 1040;
     background-color: #1C6F77;
+    transition: width 0.25s ease, transform 0.25s ease;
+    overflow-y: auto;
+    overflow-x: hidden;
 
     .left-sidebar-header {
-      height: 110px;
+      height: 92px;
       width: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 90px;
+      font-size: 56px;
 
       i {
         cursor: pointer;
@@ -34,15 +42,15 @@
     .w-100 {
       .left-sidebar-item {
         width: 100%;
-        height: 65px;
+        height: 62px;
         display: flex;
         justify-content: flex-start;
         align-items: center;
-        padding: 0 15px;
+        padding: 0 18px;
         cursor: pointer;
         color: #FFF;
         text-decoration: none;
-        border-bottom: 1px solid #FFF;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.35);
 
         &.active {
           background-color: #FFF;
@@ -57,34 +65,75 @@
           background-color: #004950;
         }
       }
-
     }
   }
 
   .top-appbar {
-    position: absolute;
-    height: 110px;
+    position: fixed;
+    height: 92px;
     top: 0;
     left: 225px;
     right: 0;
+    z-index: 1030;
     background-color: #1C6F77;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 45px;
+    gap: 12px;
+    padding: 0 28px;
+    box-sizing: border-box;
+    transition: left 0.25s ease;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+
+    .top-appbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .btn-mobile-menu {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      background: transparent;
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .top-appbar-logo {
+      max-height: 52px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      min-width: 0;
+    }
 
     .group-btns-header {
       display: flex;
-      justify-content: space-between;
-      width: 120px;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      width: auto;
+      flex-shrink: 0;
+      min-width: 0;
 
       .btn-icon-header {
         position: relative;
         display: flex;
         justify-content: center;
         align-items: center;
+        flex-shrink: 0;
         cursor: pointer;
-        font-size: 25px;
+        font-size: 22px;
         width: 40px;
         height: 40px;
         border-radius: 50%;
@@ -94,10 +143,10 @@
 
         .count-notifications {
           position: absolute;
-          top: -5px;
-          right: -5px;
-          min-height: 15px;
-          min-width: 15px;
+          top: -3px;
+          right: -3px;
+          min-height: 16px;
+          min-width: 16px;
           padding: 1px 4px 0 4px;
           font-size: 10px;
           display: flex;
@@ -107,20 +156,23 @@
           background-color: #32CDD6;
         }
 
-        .menu-user, .menu-notifications {
+        .menu-user,
+        .menu-notifications {
           position: absolute;
           right: 0;
-          top: 45px;
+          top: 46px;
           background-color: #fff;
-          border-radius: 5px;
+          border-radius: 6px;
           visibility: hidden;
-          z-index: -1;
+          opacity: 0;
+          pointer-events: none;
+          z-index: 1060;
           box-shadow: 5px 10px 25px 0 rgba(0, 0, 0, 0.25);
-          transition: all 200ms;
+          transition: opacity 200ms ease, visibility 200ms ease;
         }
 
         .menu-notifications {
-          width: 300px;
+          width: min(300px, calc(100vw - 24px));
           max-height: 300px;
           overflow-y: auto;
 
@@ -150,7 +202,7 @@
             border-bottom: 1px solid #1C6F77;
 
             &.was-not-read {
-              background-color: rgba(0,0,0,0.04);
+              background-color: rgba(0, 0, 0, 0.04);
 
               .item-notification-check {
                 display: none;
@@ -162,7 +214,7 @@
             }
 
             &:hover {
-              background-color: rgba(0,0,0,0.05);
+              background-color: rgba(0, 0, 0, 0.05);
             }
 
             .item-notification-check {
@@ -172,12 +224,14 @@
               margin: 0 10px;
               background-color: #1C6F77;
               border-radius: 50%;
+              flex-shrink: 0;
             }
 
             .item-notification-body {
               position: relative;
               height: 100%;
-              width: 272px;
+              flex: 1;
+              min-width: 0;
               text-align: start;
               display: flex;
               justify-content: space-between;
@@ -187,8 +241,6 @@
               .item-notification-message {
                 width: 100%;
                 text-align: start;
-                max-lines: 2;
-                text-overflow: ellipsis;
                 word-break: break-word;
                 font-size: 12px;
                 padding-top: 5px;
@@ -210,21 +262,22 @@
         }
 
         .menu-user {
-          width: 300px;
+          width: min(300px, calc(100vw - 24px));
 
           .header-menu {
             width: 100%;
             height: 70px;
             background-color: #1C6F77;
             cursor: default;
-            border-radius: 4px 4px 0 0;
+            border-radius: 6px 6px 0 0;
             display: flex;
             justify-content: space-between;
             align-items: center;
 
             .header-menu-prefix {
               height: 70px;
-              width: 70px;
+              width: 64px;
+              flex-shrink: 0;
               display: flex;
               justify-content: center;
               align-items: center;
@@ -234,96 +287,96 @@
                 height: 40px;
                 border-radius: 50%;
                 border: 1px solid #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
               }
             }
 
             .header-menu-suffix {
-              width: 240px;
+              flex: 1;
+              min-width: 0;
+              padding-right: 12px;
               text-align: start;
             }
           }
 
           .menu-item {
             width: 100%;
-            height: 70px;
+            min-height: 66px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border: none;
-            border-bottom: 1px solid rgba(0,0,0,0.1);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
             text-decoration: none;
-            color: rgba(0,0,0,0.8);
+            color: rgba(0, 0, 0, 0.8);
             cursor: pointer;
             background-color: #fff;
 
             &:last-child {
-              border-radius: 0 0 5px 5px;
+              border-radius: 0 0 6px 6px;
             }
 
             &:hover {
-              background-color: rgba(0,0,0,0.05);
+              background-color: rgba(0, 0, 0, 0.05);
             }
 
             .menu-item-prefix {
-              height: 70px;
-              width: 70px;
+              height: 66px;
+              width: 64px;
+              flex-shrink: 0;
               display: flex;
               justify-content: center;
               align-items: center;
             }
 
             .menu-item-suffix {
-              width: 240px;
+              flex: 1;
+              min-width: 0;
+              padding-right: 12px;
               text-align: start;
             }
           }
         }
 
-        &:focus {
+        &:focus,
+        &:focus-within {
           border: 1px solid #fff;
 
-          .menu-user, .menu-notifications {
+          .menu-user,
+          .menu-notifications {
             visibility: visible;
-            z-index: 999;
+            opacity: 1;
+            pointer-events: auto;
           }
         }
 
         &:hover {
-          border: 1px solid #fff;
+          border: 1px solid rgba(255, 255, 255, 0.8);
         }
       }
     }
   }
 
+  /* Um único scroll vertical na janela; nenhum container interno duplica overflow-y */
   .app {
     position: relative;
-    height: calc(100vh - 110px);
     margin-left: 225px;
-    margin-top: 110px;
+    padding-top: 92px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     overflow-x: hidden;
-    overflow-y: auto;
-
-    &::-webkit-scrollbar {
-      width: 10px;
-    }
-
-    &::-webkit-scrollbar-track {
-      box-shadow: inset 0 0 5px #32CDD6;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      background: #1C6F77;
-    }
-
-    &::-webkit-scrollbar-thumb:hover {
-      background: rgba(28, 111, 119, 0.5);
-    }
+    box-sizing: border-box;
+    transition: margin-left 0.25s ease;
 
     .content-app {
       position: relative;
-      overflow: hidden;
-      padding: 30px 45px;
-      min-height: calc(100vh - 180px);
+      flex: 1 0 auto;
+      width: 100%;
+      padding: 28px 32px;
+      box-sizing: border-box;
 
       .loading-full-screen {
         display: none;
@@ -331,34 +384,32 @@
       }
 
       &.loading {
-        * {
-          overflow: hidden;
-        }
-
         .loading-full-screen {
           display: flex;
           justify-content: center;
-          align-items: start;
-          backdrop-filter: brightness(0.6);
-          z-index: 999;
-          position: absolute;
-          left: 0;
-          top: 0;
+          align-items: center;
+          z-index: 1020;
+          position: fixed;
+          left: 225px;
+          top: 92px;
           right: 0;
           bottom: 0;
-          padding-top: 400px;
+          padding: 20px;
         }
       }
     }
 
     .footer {
       width: 100%;
-      height: 70px;
+      min-height: 64px;
+      padding: 12px 20px;
       position: relative;
-      border-top: 1px solid rgba(0,0,0,0.3);
+      border-top: 1px solid rgba(0, 0, 0, 0.15);
       display: flex;
       justify-content: center;
       align-items: center;
+      text-align: center;
+      flex-shrink: 0;
 
       &.loading {
         backdrop-filter: brightness(0.6);
@@ -367,12 +418,11 @@
   }
 
   &.closed-left-sidebar {
-
     .left-sidebar {
-      width: 110px;
+      width: 96px;
 
       .left-sidebar-header {
-        font-size: 60px;
+        font-size: 46px;
       }
 
       .w-100 {
@@ -387,11 +437,111 @@
     }
 
     .top-appbar {
-      left: 110px;
+      left: 96px;
     }
 
     .app {
-      margin-left: 110px;
+      margin-left: 96px;
+
+      .content-app.loading .loading-full-screen {
+        left: 96px;
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .layout-app {
+    .sidebar-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 1035;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(2px);
+    }
+
+    .left-sidebar {
+      width: 260px !important;
+      transform: translateX(-100%);
+      box-shadow: 6px 0 24px rgba(0, 0, 0, 0.25);
+
+      .left-sidebar-header {
+        justify-content: flex-end;
+        padding: 0 18px;
+        height: 76px;
+        font-size: 38px;
+      }
+
+      .w-100 .left-sidebar-item {
+        justify-content: flex-start !important;
+
+        .label-menu {
+          display: inline !important;
+        }
+      }
+    }
+
+    &.mobile-drawer-open {
+      .left-sidebar {
+        transform: translateX(0);
+      }
+    }
+
+    .top-appbar {
+      left: 0 !important;
+      right: 0;
+      height: 76px;
+      padding: 0 16px;
+
+      .btn-mobile-menu {
+        display: inline-flex;
+      }
+
+      .top-appbar-logo {
+        max-height: 40px;
+      }
+    }
+
+    .app {
+      margin-left: 0 !important;
+      padding-top: 76px;
+
+      .content-app {
+        padding: 20px 16px;
+
+        &.loading .loading-full-screen {
+          left: 0 !important;
+          top: 76px;
+        }
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .layout-app {
+    .top-appbar {
+      padding: 0 10px;
+      gap: 6px;
+
+      .top-appbar-logo {
+        max-height: 32px;
+      }
+
+      .group-btns-header {
+        gap: 6px;
+
+        .btn-icon-header {
+          width: 36px;
+          height: 36px;
+          font-size: 20px;
+        }
+      }
+    }
+
+    .app .content-app {
+      padding: 16px 12px;
     }
   }
 }

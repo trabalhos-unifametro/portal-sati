@@ -1,23 +1,54 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8">
     <link rel="icon" href="/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <link rel="preconnect" href="https://fonts.googleapis.com">
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-      <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <title>Hospital Medical Care</title>
+    <meta name="theme-color" content="#1C6F77">
+    <title>Portal S.A.T.I — Sistema de Análise de Tempo de Internação</title>
+    <meta name="description" content="Portal S.A.T.I: sistema web para análise de tempo de internação, ocupação de UTIs, monitoramento de pacientes e prontuários.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://sati.rafaelleonan.com.br/">
+
+    <!-- Open Graph -->
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Portal S.A.T.I">
+    <meta property="og:title" content="Portal S.A.T.I — Sistema de Análise de Tempo de Internação">
+    <meta property="og:description" content="Painel de acompanhamento de unidades hospitalares, tempo de internação e indicadores assistenciais.">
+    <meta property="og:url" content="https://sati.rafaelleonan.com.br/">
+    <meta property="og:image" content="https://sati.rafaelleonan.com.br/og-banner.png">
+    <meta property="og:image:alt" content="Portal S.A.T.I — Sistema de Análise de Tempo de Internação">
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Portal S.A.T.I — Sistema de Análise de Tempo de Internação">
+    <meta name="twitter:description" content="Painel de acompanhamento de unidades hospitalares, tempo de internação e indicadores assistenciais.">
+    <meta name="twitter:image" content="https://sati.rafaelleonan.com.br/og-banner.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        * {
+        *, *::before, *::after {
+            box-sizing: border-box;
             font-family: 'Poppins', sans-serif !important;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
         }
         #app {
             display: block !important;
-            width: 100vw !important;
-            height: 100vh !important;
-            max-width: 100vw !important;
+            width: 100% !important;
+            min-height: 100vh !important;
+            max-width: 100% !important;
             padding: 0 !important;
+            margin: 0 !important;
+            overflow-x: hidden;
         }
     </style>
   </head>
