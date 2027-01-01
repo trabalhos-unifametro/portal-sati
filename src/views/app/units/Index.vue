@@ -8,6 +8,7 @@ import type {ResponseDashboardTotalizatorsUnits, ResponseUnit} from "@/interface
 import {getListUnits} from "@/services/unit_service";
 import {isFilled} from "@/utils";
 import {Loading} from "@/stores/loading";
+import {readSwrCache, writeSwrCache} from "@/utils/swrCache";
 
 export default defineComponent({
   components: {InputTemplate, Card, CardUnit},
@@ -30,26 +31,27 @@ export default defineComponent({
     load: Loading()
   }),
   methods: {
-    async getTotalizators(filters="") {
-      this.totalizators.total = 0
-      this.totalizators.noVacancy = 0
-      this.totalizators.withVacancies = 0
-      await dashboardTotalizatorsUnits(filters).
+    async getTotalizators(filters=""): Promise<boolean> {
+      return dashboardTotalizatorsUnits(filters).
       then(response => {
         const totalizators: ResponseDashboardTotalizatorsUnits = response.data
         this.totalizators.total = totalizators.total
         this.totalizators.noVacancy = totalizators.no_vacancy
         this.totalizators.withVacancies = totalizators.with_vacancies
+        return true
       }).
-      catch(err => console.info(err))
+      catch(err => {
+        console.info(err)
+        return false
+      })
     },
-    async getListUnits(filters="") {
-      this.units = []
-      await getListUnits(filters).
+    async getListUnits(filters=""): Promise<boolean> {
+      return getListUnits(filters).
       then(response => {
         const list: ResponseUnit[] = response.data ?? []
+        const mapped = []
         for (const unit of list) {
-          this.units.push({
+          mapped.push({
             id: unit.id,
             name: unit.name,
             items: [
@@ -60,8 +62,13 @@ export default defineComponent({
             progress: parseFloat(((unit.current_patient_capacity / unit.max_patient_capacity) * 100).toFixed(2)),
           })
         }
+        this.units = mapped
+        return true
       }).
-      catch(err => console.info(err))
+      catch(err => {
+        console.info(err)
+        return false
+      })
     },
     async applyFilters() {
       let filtersList: string = "?utf8=✓"
@@ -97,9 +104,20 @@ export default defineComponent({
     }
   },
   async mounted() {
-    this.load.show()
-    await this.getTotalizators()
-    await this.getListUnits()
+    const cached = readSwrCache<any>('units')
+    if (cached) {
+      if (cached.totalizators) this.totalizators = { ...cached.totalizators }
+      if (cached.units) this.units = [...cached.units]
+    } else {
+      this.load.show()
+    }
+    const results = await Promise.all([this.getTotalizators(), this.getListUnits()])
+    if (results.some(Boolean)) {
+      writeSwrCache('units', {
+        totalizators: this.totalizators,
+        units: this.units,
+      })
+    }
     this.load.hide()
   }
 })

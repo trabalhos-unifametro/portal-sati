@@ -17,6 +17,7 @@ import type {
   ResponseDashboardTotalizatorsUnits
 } from "@/interfaces";
 import {Loading} from "@/stores/loading";
+import {readSwrCache, writeSwrCache} from "@/utils/swrCache";
 
 export default defineComponent({
   components: {
@@ -144,71 +145,113 @@ export default defineComponent({
     load: Loading()
   }),
   methods: {
-    async getTotalizatorsUnits() {
-      this.totalizatorsUnits.total = 0
-      this.totalizatorsUnits.noVacancy = 0
-      this.totalizatorsUnits.withVacancies = 0
-      await dashboardTotalizatorsUnits()
+    applyDashboardSnapshot(snap: any) {
+      if (!snap) return
+      if (snap.totalizatorsUnits) this.totalizatorsUnits = { ...snap.totalizatorsUnits }
+      if (snap.totalizatorsPatients) this.totalizatorsPatients = { ...snap.totalizatorsPatients }
+      if (snap.pieChartUnits) this.pieChartUnits.series = [...snap.pieChartUnits]
+      if (snap.pieChartPatients) this.pieChartPatients.series = [...snap.pieChartPatients]
+      if (snap.barVacancies && snap.barOccupation) {
+        this.barChartOccupancyMonthly.series[0].data = [...snap.barVacancies]
+        this.barChartOccupancyMonthly.series[1].data = [...snap.barOccupation]
+      }
+    },
+    async getTotalizatorsUnits(): Promise<boolean> {
+      return dashboardTotalizatorsUnits()
       .then(response => {
         const totalizators: ResponseDashboardTotalizatorsUnits = response.data
         this.totalizatorsUnits.total = totalizators.total
         this.totalizatorsUnits.noVacancy = totalizators.no_vacancy
         this.totalizatorsUnits.withVacancies = totalizators.with_vacancies
+        return true
       })
-      .catch(err => console.info(err))
+      .catch(err => {
+        console.info(err)
+        return false
+      })
     },
-    async getTotalizatorsPatients() {
-      this.totalizatorsPatients.total = 0
-      this.totalizatorsPatients.withinPeriod = 0
-      this.totalizatorsPatients.outsidePeriod = 0
-      await dashboardTotalizatorsPatients()
+    async getTotalizatorsPatients(): Promise<boolean> {
+      return dashboardTotalizatorsPatients()
       .then(response => {
         const totalizators: ResponseDashboardTotalizatorsPatients = response.data
         this.totalizatorsPatients.total = totalizators.total
         this.totalizatorsPatients.withinPeriod = totalizators.within_period
         this.totalizatorsPatients.outsidePeriod = totalizators.outside_period
+        return true
       })
-      .catch(err => console.info(err))
+      .catch(err => {
+        console.info(err)
+        return false
+      })
     },
-    async getGraphicUnits() {
-      this.pieChartUnits.series = [0,0]
-      await dashboardGraphicUnits().
+    async getGraphicUnits(): Promise<boolean> {
+      return dashboardGraphicUnits().
       then(response => {
         const graphic: ResponseDashboardGraphicUnits = response.data
         this.pieChartUnits.series = [graphic.no_vacancy, graphic.with_vacancies]
+        return true
       }).
-      catch(err => console.info(err))
+      catch(err => {
+        console.info(err)
+        return false
+      })
     },
-    async getGraphicPatients() {
-      this.pieChartPatients.series = [0, 0]
-      await dashboardGraphicPatients().
+    async getGraphicPatients(): Promise<boolean> {
+      return dashboardGraphicPatients().
       then(response => {
         const graphic: ResponseDashboardGraphicPatients = response.data
         this.pieChartPatients.series = [graphic.patients_in_unit, graphic.patients_waiting_unit]
+        return true
       }).
-      catch(err => console.info(err))
+      catch(err => {
+        console.info(err)
+        return false
+      })
     },
-    async getGraphicMonthlyOccupation() {
-      this.barChartOccupancyMonthly.series[0].data = []
-      this.barChartOccupancyMonthly.series[1].data = []
-      await dashboardGraphicOccupationMonthly().
+    async getGraphicMonthlyOccupation(): Promise<boolean> {
+      return dashboardGraphicOccupationMonthly().
       then(response => {
-        const graphic: ResponseDashboardGraphicMonthlyOccupation[] = response.data
+        const graphic: ResponseDashboardGraphicMonthlyOccupation[] = response.data ?? []
+        const vacancies: number[] = []
+        const occupation: number[] = []
         for (const item of graphic) {
-          this.barChartOccupancyMonthly.series[0].data.push(item.total_vacancies)
-          this.barChartOccupancyMonthly.series[1].data.push(item.total_occupation)
+          vacancies.push(item.total_vacancies)
+          occupation.push(item.total_occupation)
         }
+        this.barChartOccupancyMonthly.series[0].data = vacancies
+        this.barChartOccupancyMonthly.series[1].data = occupation
+        return true
       }).
-      catch(err => console.info(err))
+      catch(err => {
+        console.info(err)
+        return false
+      })
     },
   },
   async mounted() {
-    this.load.show()
-    await this.getTotalizatorsUnits()
-    await this.getTotalizatorsPatients()
-    await this.getGraphicUnits()
-    await this.getGraphicPatients()
-    await this.getGraphicMonthlyOccupation()
+    const cached = readSwrCache<any>('dashboard')
+    if (cached) {
+      this.applyDashboardSnapshot(cached)
+    } else {
+      this.load.show()
+    }
+    const results = await Promise.all([
+      this.getTotalizatorsUnits(),
+      this.getTotalizatorsPatients(),
+      this.getGraphicUnits(),
+      this.getGraphicPatients(),
+      this.getGraphicMonthlyOccupation(),
+    ])
+    if (results.some(Boolean)) {
+      writeSwrCache('dashboard', {
+        totalizatorsUnits: this.totalizatorsUnits,
+        totalizatorsPatients: this.totalizatorsPatients,
+        pieChartUnits: this.pieChartUnits.series,
+        pieChartPatients: this.pieChartPatients.series,
+        barVacancies: this.barChartOccupancyMonthly.series[0].data,
+        barOccupation: this.barChartOccupancyMonthly.series[1].data,
+      })
+    }
     this.load.hide()
   },
 })

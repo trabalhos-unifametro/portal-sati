@@ -536,10 +536,16 @@ export default defineComponent({
               Esqueceu a senha ?
             </a>
           </div>
-          <button :type="loadingBtnLogin ? 'button' : 'submit'" :disabled="loadingBtnLogin" class="btn btn-primary font-size-20px w-100 mb-4 mt-4">
-            <span class="spinner-border spinner-border-sm" aria-hidden="true" v-if="loadingBtnLogin"></span>
+          <button :type="loadingBtnLogin ? 'button' : 'submit'" :disabled="loadingBtnLogin" class="btn btn-primary font-size-20px w-100 mb-2 mt-4">
+            <span v-if="loadingBtnLogin" class="d-inline-flex align-items-center gap-2">
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+              <span class="font-size-16px">Conectando...</span>
+            </span>
             <span v-else>Entrar</span>
           </button>
+          <div v-if="loadingBtnLogin" class="text-center text-muted font-size-12px mb-3">
+            Na primeira carga, o servidor pode levar alguns segundos para despertar.
+          </div>
         </form>
         <!-- Modal Recover Password -->
         <div class="modal fade" id="recover-password" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="recover-password" aria-hidden="true">

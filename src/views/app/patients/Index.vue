@@ -11,6 +11,7 @@ import {getListStatus} from "@/services/status_service";
 import type {ResponsePatient, ResponseTotalizatorsPatient, Status} from "@/interfaces";
 import {SelectedNotification} from "@/stores/notifications";
 import {Loading} from "@/stores/loading";
+import {readSwrCache, writeSwrCache} from "@/utils/swrCache";
 
 export default defineComponent({
   components: {InputTemplate, Card, DataTable, Pagination},
@@ -49,13 +50,13 @@ export default defineComponent({
     load: Loading()
   }),
   methods: {
-    async listPatients(filters="") {
-      this.items = []
-      await getPatientsList(filters).
+    async listPatients(filters=""): Promise<boolean> {
+      return getPatientsList(filters).
       then(response => {
         const patients: ResponsePatient[] = response.data ?? []
+        const mapped = []
         for (const patient of patients) {
-          this.items.push({
+          mapped.push({
             id: patient.patient_id,
             hospitalization_code: patient.hospitalization_code,
             name: patient.patient_name,
@@ -86,18 +87,27 @@ export default defineComponent({
             selected: this.selectedNotification.patientID === patient.patient_id
           })
         }
+        this.items = mapped
+        return true
       }).
-      catch(err => console.info(err))
+      catch(err => {
+        console.info(err)
+        return false
+      })
     },
-    async getTotalizators(filters="") {
-      await getPatientsTotalizators(filters).
+    async getTotalizators(filters=""): Promise<boolean> {
+      return getPatientsTotalizators(filters).
       then(response => {
         const totalizators: ResponseTotalizatorsPatient = response.data
         this.totalizators.total = totalizators.total
         this.totalizators.hospitalized_patients = totalizators.hospitalized_patients
         this.totalizators.waiting_patients = totalizators.waiting_patients
+        return true
       }).
-      catch(err => console.info(err))
+      catch(err => {
+        console.info(err)
+        return false
+      })
     },
     async listStatus() {
       this.filters.statusOptions = []
@@ -157,9 +167,20 @@ export default defineComponent({
     await this.listStatus()
   },
   async mounted() {
-    this.load.show()
-    await this.getTotalizators()
-    await this.listPatients()
+    const cached = readSwrCache<any>('patients')
+    if (cached) {
+      if (cached.totalizators) this.totalizators = { ...cached.totalizators }
+      if (cached.items) this.items = [...cached.items]
+    } else {
+      this.load.show()
+    }
+    const results = await Promise.all([this.getTotalizators(), this.listPatients()])
+    if (results.some(Boolean)) {
+      writeSwrCache('patients', {
+        totalizators: this.totalizators,
+        items: this.items,
+      })
+    }
     this.searching = false
     this.load.hide()
   }
