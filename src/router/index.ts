@@ -10,6 +10,7 @@ import ChangePassword from '@/views/app/my_data/ChangePassword.vue';
 import Login from '@/views/auth/Login.vue';
 import RecoverPassword from "@/views/auth/RecoverPassword.vue";
 import Template from '@/views/app/Index.vue';
+import NotFound from '@/views/NotFound.vue';
 
 
 const DEFAULT_TITLE: string = 'S.A.T.I — Sistema de Análise de Tempo de Internação'
@@ -50,6 +51,12 @@ const router = createRouter({
         { path: 'login', name: 'login', component: Login, meta: {title: 'Login'} },
         { path: 'recover-password', name: 'recover-password', component: RecoverPassword, meta: {title: 'Recuperar senha'} },
       ]
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: NotFound,
+      meta: { title: 'Página não encontrada — S.A.T.I.' }
     }
   ]
 })
@@ -59,6 +66,10 @@ router.beforeEach((route, from, next) => {
   const authNotRequired = publicPages.includes(route.path);
   const s: any = session()
   document.title = route.meta.title?.toString() || DEFAULT_TITLE
+
+  if (route.name === 'not-found') {
+    return next();
+  }
 
   if (!authNotRequired && !s.isLoggedIn) {
     return next('/auth/login');
